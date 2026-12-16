@@ -79,6 +79,7 @@ Create the project `index.html` using `explainer-video` runtime modules (`/core/
      --out out/<project>-9x16.mp4 \
      --poster out/poster-9x16.webp
    ```
+   > **Windows PowerShell Note**: On Windows, `readcheck.mjs` and `build-film.mjs` may exit silently when invoked directly due to `import.meta.url` path comparison, and may require `python3.exe` on `PATH`. Invoke them reliably via `node --input-type=module -e "import { runReadcheck } from './core/render/readcheck.mjs'; ..."` and `import { buildCompleteFilm } from './core/build-film.mjs'; ...` from `$EXPLAINER_ROOT` (with a `python3.exe` shim on `PATH` if only `python.exe` is installed).
 3. Extract 2–3 representative PNG frames with `ffmpeg` and inspect them visually before delivering the final MP4 path.
 
 ### 6. Generate Multi-Platform Publishing Pack (同步生成多平台发布信息)
