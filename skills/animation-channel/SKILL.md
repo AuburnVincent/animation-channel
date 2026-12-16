@@ -18,7 +18,7 @@ Before selecting a visual style or writing any animation code, **always** run th
    - **Pasted Content / Script**: Either use as raw source material to rewrite into the 5-beat viral skeleton, or as a reference transcript to deconstruct and rebuild around a new topic (zero sentence copying).
    - **URL / Link**: Fetch and extract the core thesis, key facts, and narrative beats (as raw source material or as a reference viral video/article whose pacing skeleton is extracted).
 2. Confirm or infer:
-   - **Aspect Ratio**: `16:9` (1920×1080, default for YouTube/Bilibili explainers) or `9:16` (1080×1920, for Shorts/Reels/Douyin).
+   - **Aspect Ratio**: **Always generate BOTH `16:9` (1920×1080) AND `9:16` (1080×1920) by default** on every video run (unless the user explicitly requests only a single ratio).
    - **Language**: Match the user's language (`zh` or `en`) for narration, on-screen typography, and captions.
 3. **Apply the 5-Beat Viral Skeleton (60%+ Retention Structure)** from `references/viral-script-prompt.md`:
    - ① **黄金钩子 / 悬念追问** (0–10s must hook with a counterintuitive, visceral question)
@@ -63,13 +63,21 @@ Create the project `index.html` using `explainer-video` runtime modules (`/core/
    node "$EXPLAINER_ROOT/core/render/readcheck.mjs" <project-html-or-style> --aspect both
    ```
    Fix any clipped/overlapping text or blank frames and re-run (up to 3 passes) until `"passed": true`.
-2. Render the final `-14 LUFS` mastered 1080p MP4 and poster:
+2. **Render BOTH `16:9` and `9:16` `-14 LUFS` mastered 1080p MP4s and posters** (default on every run):
    ```bash
+   # 16:9 横屏 (1920x1080)
    node "$EXPLAINER_ROOT/core/build-film.mjs" <project-html-or-style> \
-     --aspect <16:9|9:16> \
+     --aspect 16:9 \
      --fps 30 \
-     --out out/explainer.mp4 \
-     --poster out/poster.webp
+     --out out/<project>-16x9.mp4 \
+     --poster out/poster-16x9.webp
+
+   # 9:16 竖屏 (1080x1920)
+   node "$EXPLAINER_ROOT/core/build-film.mjs" <project-html-or-style> \
+     --aspect 9:16 \
+     --fps 30 \
+     --out out/<project>-9x16.mp4 \
+     --poster out/poster-9x16.webp
    ```
 3. Extract 2–3 representative PNG frames with `ffmpeg` and inspect them visually before delivering the final MP4 path.
 
