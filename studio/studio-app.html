@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>动画频道 Studio · Explainer Video Studio</title>
+  <style>
+    :root {
+      --bg-primary: var(--color-background-primary, #0b0f17);
+      --bg-secondary: var(--color-background-secondary, #121826);
+      --bg-tertiary: var(--color-background-tertiary, #1a2234);
+      --text-primary: var(--color-text-primary, #f8fafc);
+      --text-secondary: var(--color-text-secondary, #94a3b8);
+      --border-primary: var(--color-border-primary, rgba(148, 163, 184, 0.18));
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans, "PingFang SC", "Microsoft YaHei", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    /* Left Navigation Rail */
+    .sidebar {
+      width: 224px;
+      flex-shrink: 0;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-primary);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand-box {
+      padding: 4px 6px 10px;
+      border-bottom: 1px solid var(--border-primary);
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .nav-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-primary);
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .stat-chip {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+    }
+    /* Main Content */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 18px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .page-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .page-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 2px 0 0;
+    }
+    .controls-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .seg-group {
+      display: inline-flex;
+      border-radius: 8px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-secondary);
+      overflow: hidden;
+    }
+    .seg-group button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-group button.active {
+      background: var(--accent-strong);
+      color: #ffffff;
+    }
+    /* Composer Card */
+    .panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      white-space: nowrap;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .pill:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+    .pill.active {
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      border-color: var(--text-primary);
+    }
+    textarea, input[type="text"], select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    textarea:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-bar input {
+      flex: 1;
+      min-width: 200px;
+    }
+    .filters-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    /* Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .swatch-wrap {
+      position: relative;
+      height: 146px;
+      background: #090d16;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .swatch {
+      width: 100%;
+      height: 146px;
+      display: block;
+    }
+    .swatch-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+    .card:hover .swatch-img {
+      transform: scale(1.03);
+    }
+    .catalog-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .series-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .series-section {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .series-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      user-select: none;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .series-summary::-webkit-details-marker { display: none; }
+    .series-summary:hover {
+      background: rgba(56, 189, 248, 0.06);
+    }
+    .series-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .series-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .series-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .series-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      color: var(--text-secondary);
+    }
+    .series-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .series-body {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--border-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .series-banner {
+      width: 100%;
+      border-radius: 9px;
+      border: 1px solid var(--border-primary);
+      display: block;
+      background: #090d16;
+    }
+    .drawer-preview-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-primary);
+      background: #090d16;
+      flex-shrink: 0;
+    }
+    .drawer-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .tech-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tech-chip {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      color: var(--text-secondary);
+    }
+    .fav-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(11, 15, 23, 0.72);
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fav-btn.active {
+      color: #facc15;
+      border-color: rgba(250, 204, 21, 0.5);
+    }
+    .station-tag {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(11, 15, 23, 0.78);
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .card-body {
+      padding: 11px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .slug {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+    .tagline {
+      font-size: 12px;
+      color: var(--text-secondary);
+      flex: 1;
+    }
+    .palette-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.22);
+      cursor: pointer;
+    }
+    .actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .btn {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+    }
+    .btn-flex { flex: 1; }
+    .btn-primary {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+    /* Projects List */
+    .project-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .project-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .project-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .project-name {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .project-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+    .badge-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+    }
+    .status-badge.ok {
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .qa-box {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow: auto;
+    }
+    /* CLI Builder */
+    .cmd-box {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #e2e8f0;
+    }
+    .cmd-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-primary);
+    }
+    .cmd-block:last-child { border-bottom: none; padding-bottom: 0; }
+    .cmd-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      justify-content: flex-end;
+      z-index: 40;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(520px, 95vw);
+      height: 100%;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border-primary);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-primary);
+    }
+    .spec-pre {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.55;
+    }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--success);
+      color: #052e16;
+      font-weight: 800;
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      display: none;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 760px) {
+      .app-shell { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--border-primary);
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .nav-list {
+        flex-direction: row;
+        overflow-x: auto;
+      }
+      .nav-btn {
+        width: auto;
+        white-space: nowrap;
+        padding: 6px 10px;
+      }
+      .sidebar-footer { display: none; }
+      .main { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-title">🎬 动画频道 Studio</div>
+        <div class="brand-sub">Explainer Video Studio · $0 纯代码动效</div>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="create" type="button">
+          <span>✨ 创作与风格库</span>
+          <span class="nav-count" id="nav-style-count">132</span>
+        </button>
+        <button class="nav-btn" data-tab="projects" type="button">
+          <span>📁 我的动画项目</span>
+          <span class="nav-count" id="nav-proj-count">0</span>
+        </button>
+        <button class="nav-btn" data-tab="cli" type="button">
+          <span>🛠️ 渲染命令生成</span>
+        </button>
+        <button class="nav-btn" data-tab="rules" type="button">
+          <span>📖 频道规范速查</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="stat-chip"><span>引擎目录</span><span>explainer-video</span></div>
+        <div class="stat-chip"><span>已收藏风格</span><span id="fav-stat">0</span></div>
+        <div class="stat-chip"><span>渲染规格</span><span>1080p · -14 LUFS</span></div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <!-- TAB 1: Create & Styles -->
+      <section id="tab-create">
+        <div class="topbar">
+          <div>
+            <h1 class="page-title">创作工作台与频道风格库</h1>
+            <p class="page-desc">输入主题、文案或网页链接，挑选对标频道风格，一键复制动画生成指令或在对话中直接启动。</p>
+          </div>
+          <div class="controls-inline">
+            <div class="seg-group" title="画幅比例">
+              <button id="asp-16" class="active" type="button">16:9 横屏</button>
+              <button id="asp-9" type="button">9:16 竖屏</button>
+            </div>
+            <div class="seg-group" title="旁白与字幕语言">
+              <button id="lang-zh" class="active" type="button">中文 zh</button>
+              <button id="lang-en" type="button">English</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Composer -->
+        <div class="panel" style="margin-top: 12px;">
+          <div class="mode-tabs">
+            <div class="pill-row">
+              <button class="pill active" data-mode="topic" type="button">💡 主题创意</button>
+              <button class="pill" data-mode="script" type="button">📝 文案脚本</button>
+              <button class="pill" data-mode="url" type="button">🔗 网页链接</button>
+            </div>
+            <span class="slug" id="selected-style-hint">当前未锁定风格（将由 AI 自动匹配最佳频道模板）</span>
+          </div>
+          <textarea id="topic-input" placeholder="例如：为什么 29 美元的廉价航空比豪华头等舱更赚钱？用数据和空间隐喻拆解商业逻辑..."></textarea>
+          <div class="composer-actions">
+            <div class="search-bar" style="flex:1;">
+              <input id="search-input" type="text" placeholder="搜索风格名称、YouTube 频道、@handle 或关键词（如 Vox / 3Blue1Brown / 财经 / 3D）" />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="btn-auto-send" class="btn btn-primary" type="button">🚀 直接生成动画</button>
+              <button id="btn-auto-copy" class="btn" type="button">📋 复制通用指令</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Station Filters -->
+        <div class="filters-scroll" id="station-bar" style="margin-top: 10px;"></div>
+
+        <!-- Catalog Toolbar -->
+        <div class="catalog-toolbar">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="seg-group" title="目录展示模式">
+              <button id="view-catalog" class="active" type="button">📚 8 大系列完整目录</button>
+              <button id="view-grid" type="button">🧩 扁平网格视图</button>
+            </div>
+            <span class="slug" id="catalog-count-label">正在加载 132 款风格...</span>
+          </div>
+          <div id="catalog-expand-controls" style="display:flex; gap:6px;">
+            <button id="btn-expand-all" class="btn" type="button" style="padding:5px 10px;">展开全部系列</button>
+            <button id="btn-collapse-all" class="btn" type="button" style="padding:5px 10px;">折叠全部</button>
+          </div>
+        </div>
+
+        <!-- Series Catalog (8 series / 132 styles) -->
+        <div class="series-list" id="series-catalog"></div>
+
+        <!-- Styles Grid (Flat mode) -->
+        <div class="grid hidden" id="styles-grid" style="margin-top: 10px;"></div>
+      </section>
+
+      <!-- TAB 2: Projects & QA -->
+      <section id="tab-projects" class="hidden">
+        <div class="topbar">
+          <div>
+            <h1 class="page-title">我的动画项目与质检</h1>
+            <p class="page-desc">自动扫描本地工作目录中的动画项目，支持一键运行 Readcheck 双比例质检与复制渲染命令。</p>
+          </div>
+          <button id="btn-refresh-projects" class="btn btn-primary" type="button">🔄 刷新项目列表</button>
+        </div>
+        <div id="projects-container" class="project-list" style="margin-top: 12px;"></div>
+      </section>
+
+      <!-- TAB 3: CLI Generator -->
+      <section id="tab-cli" class="hidden">
+        <div class="topbar">
+          <div>
+            <h1 class="page-title">常用渲染与音频命令生成器</h1>
+            <p class="page-desc">填写项目 HTML 路径与参数，一键复制 TTS 对齐、Readcheck 质检、1080p MP4 渲染与本地预览命令。</p>
+          </div>
+        </div>
+        <div class="panel" style="margin-top: 12px; display:flex; flex-direction:column; gap:12px;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+            <div>
+              <label class="slug">项目 HTML 路径或风格 Slug</label>
+              <input id="cli-target" type="text" value="e:\VibeCoding\explainer-video\my-video\index.html" />
+            </div>
+            <div>
+              <label class="slug">输出目录</label>
+              <input id="cli-outdir" type="text" value="out" />
+            </div>
+            <div>
+              <label class="slug">渲染比例 / FPS</label>
+              <div style="display:flex; gap:6px;">
+                <select id="cli-aspect">
+                  <option value="16:9">16:9 (1920x1080)</option>
+                  <option value="9:16">9:16 (1080x1920)</option>
+                </select>
+                <select id="cli-fps">
+                  <option value="30">30 FPS</option>
+                  <option value="60">60 FPS</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="cmd-block">
+            <div class="cmd-head"><strong>1. 双比例文本与布局质检 (Readcheck)</strong><button class="btn copy-cmd" data-cmd="cmd-readcheck" type="button">复制</button></div>
+            <div class="cmd-box" id="cmd-readcheck"></div>
+          </div>
+          <div class="cmd-block">
+            <div class="cmd-head"><strong>2. TTS 旁白配音与词级字幕对齐</strong><button class="btn copy-cmd" data-cmd="cmd-tts" type="button">复制</button></div>
+            <div class="cmd-box" id="cmd-tts"></div>
+          </div>
+          <div class="cmd-block">
+            <div class="cmd-head"><strong>3. 渲染 1080p MP4 (-14 LUFS 音频母带)</strong><button class="btn copy-cmd" data-cmd="cmd-render" type="button">复制</button></div>
+            <div class="cmd-box" id="cmd-render"></div>
+          </div>
+          <div class="cmd-block">
+            <div class="cmd-head"><strong>4. 启动本地实时预览服务</strong><button class="btn copy-cmd" data-cmd="cmd-serve" type="button">复制</button></div>
+            <div class="cmd-box" id="cmd-serve"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Rules -->
+      <section id="tab-rules" class="hidden">
+        <div class="topbar">
+          <div>
+            <h1 class="page-title">动画频道生产规范速查</h1>
+            <p class="page-desc">遵循插件内置 `AGENTS.md` 与 `animation-channel` 技能标准，确保 100% 确定性渲染与双比例通过。</p>
+          </div>
+        </div>
+        <div class="panel" style="margin-top: 12px; display:flex; flex-direction:column; gap:10px;">
+          <div><strong>1. 引擎与输出目录</strong><div class="tagline">主引擎路径固定为 <code>e:\VibeCoding\explainer-video</code>；所有新建动画项目统一存放在 <code>e:\VibeCoding\explainer-video\&lt;项目名&gt;\</code>，不修改 <code>core/</code>、<code>styles/</code>、<code>skills/</code>、<code>docs/</code> 等引擎源码目录。</div></div>
+          <div><strong>2. 确定性渲染硬性规则</strong><div class="tagline">场景中严禁调用 <code>Math.random()</code> 或 <code>Date.now()</code>，必须使用 <code>createRng(seed)</code> 与 <code>noise2D(x, y, seed)</code>，确保任意帧跳转渲染结果完全一致。</div></div>
+          <div><strong>3. 文本注册与双比例质检</strong><div class="tagline">所有屏幕文字必须通过 <code>st.drawText(...)</code>、<code>st.drawParagraph(...)</code>、<code>st.drawChip(...)</code> 注册，并运行 <code>readcheck.mjs --aspect both</code> 直至 <code>"passed": true</code>。</div></div>
+          <div><strong>4. 留存率节奏</strong><div class="tagline">0–3.5 秒必须以视觉反差或核心数字直接开场；每 3.5–5.0 秒切换一次视觉焦点或镜头构图；支持 Foley 音效事件队列。</div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Style Detail Drawer -->
+  <div class="drawer-backdrop" id="style-drawer">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <div style="font-size:16px; font-weight:800;" id="drawer-title">风格详情</div>
+          <div class="slug" id="drawer-slug"></div>
+        </div>
+        <button class="btn" id="drawer-close" type="button">✕ 关闭</button>
+      </div>
+      <div class="drawer-preview-box" id="drawer-preview-box">
+        <img id="drawer-preview-img" alt="风格动图预览" />
+      </div>
+      <div class="tech-row" id="drawer-meta-tags"></div>
+      <div class="palette-row" id="drawer-palette"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-flex" id="drawer-send-btn" type="button">🚀 直接生成动画</button>
+        <button class="btn btn-flex" id="drawer-use-btn" type="button">📋 复制指令</button>
+        <button class="btn" id="drawer-demo-btn" type="button">🖥️ 复制本地预览命令</button>
+      </div>
+      <div class="slug" id="drawer-demo"></div>
+      <div class="spec-pre" id="drawer-spec">正在加载 STYLE.md...</div>
+    </div>
+  </div>
+
+  <!-- Copy Fallback Modal -->
+  <div class="drawer-backdrop" id="copy-modal" style="align-items:center; justify-content:center;">
+    <div class="panel" style="width:min(560px, 92vw); display:flex; flex-direction:column; gap:10px; box-shadow:0 16px 40px rgba(0,0,0,0.5);">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong id="copy-modal-title">请按 Ctrl+C 复制以下指令</strong>
+        <button class="btn" id="copy-modal-close" type="button">✕ 关闭</button>
+      </div>
+      <textarea id="copy-modal-text" rows="8" readonly style="font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px;"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-primary" id="copy-modal-retry" type="button">再次尝试自动复制</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已复制！</div>
+
+  <script>
+    const CDN_BASE = "https://doorlessai.github.io/explainer-video";
+
+    const STATION_ZH = {
+      "01-product-launch": "产品发布与独立开发",
+      "02-viral-shorts": "爆款短片与盘点钩子",
+      "03-ai-tech": "AI 工作流与科技横评",
+      "04-documentary": "大案起底与深度调查",
+      "05-finance-maps": "商业拆解与全球地图",
+      "06-science-3d": "三维奇观与硬核科普",
+      "07-courses-books": "认知心理与精装拆书",
+      "08-creative-brand": "先锋视觉与电影质感"
+    };
+
+    const SERIES_META = {
+      "01-product-launch": { num: "01", title: "产品发布与独立开发", sub: "3D MacBook · 空间毛玻璃 · 开源天际线" },
+      "02-viral-shorts": { num: "02", title: "爆款短片与盘点钩子", sub: "@TheInfographicsShow · @CasuallyExplained · @theangryexplainer" },
+      "03-ai-tech": { num: "03", title: "AI 工作流与科技横评", sub: "@3blue1brown · @BranchEducation · @ByteByteGo" },
+      "04-documentary": { num: "04", title: "大案起底与深度调查", sub: "@Vox · @LEMMiNO · @fern-tv" },
+      "05-finance-maps": { num: "05", title: "商业拆解与全球地图", sub: "@OverSimplified · @RealLifeLore · @johnnyharris" },
+      "06-science-3d": { num: "06", title: "三维奇观与硬核科普", sub: "@kurzgesagt · @nucleusmedicalmedia · @Lesics" },
+      "07-courses-books": { num: "07", title: "认知心理与精装拆书", sub: "@alanbecker · @theschooloflifetv · @CGPGrey" },
+      "08-creative-brand": { num: "08", title: "先锋视觉与电影质感", sub: "@TEDEd · @Tifo · 液态毛玻璃" }
+    };
+
+    const MODE_PLACEHOLDERS = {
+      topic: "例如：为什么 29 美元的廉价航空比豪华头等舱更赚钱？用数据和空间隐喻拆解商业逻辑...",
+      script: "粘贴你的旁白文案或分镜脚本（支持多段落，将保留核心观点并优化口播节奏）...",
+      url: "粘贴文章或网页链接，例如：https://example.com/article ..."
+    };
+
+    const state = {
+      tab: "create",
+      mode: "topic",
+      viewMode: "catalog",
+      aspect: "16:9",
+      lang: "zh",
+      station: "all",
+      query: "",
+      onlyFav: false,
+      openStations: new Set(["01-product-launch"]),
+      favorites: [],
+      allStyles: [],
+      stations: [],
+      projects: [],
+      repoRoot: "e:\\VibeCoding\\explainer-video",
+      canSendMessage: false,
+      activeStyle: null,
+      rpcId: 1,
+      pending: new Map(),
+    };
+
+    function sendRpc(method, params) {
+      const id = state.rpcId++;
+      window.parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*");
+      return new Promise((resolve) => {
+        state.pending.set(id, resolve);
+        setTimeout(() => state.pending.delete(id), 46000);
+      });
+    }
+
+    function sendNotification(method, params) {
+      window.parent.postMessage({ jsonrpc: "2.0", method, params }, "*");
+    }
+
+    function applyHostContext(ctx) {
+      if (!ctx) return;
+      if (ctx.styles && ctx.styles.variables) {
+        for (const [k, v] of Object.entries(ctx.styles.variables)) {
+          if (v) document.documentElement.style.setProperty(k, v);
+        }
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+    }
+
+    function execCommandCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function openCopyModal(text, title) {
+      document.getElementById("copy-modal-title").textContent = title || "请按 Ctrl+C 复制以下内容";
+      const ta = document.getElementById("copy-modal-text");
+      ta.value = text;
+      document.getElementById("copy-modal").classList.add("open");
+      setTimeout(() => { ta.focus(); ta.select(); }, 30);
+    }
+
+    async function copyText(text, toastMsg) {
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+      if (!copied) {
+        copied = execCommandCopy(text);
+      }
+      if (copied) {
+        showToast(toastMsg || "已复制到剪贴板！");
+        return true;
+      }
+      openCopyModal(text, "沙箱限制了自动剪贴板，请按 Ctrl+C 复制");
+      return false;
+    }
+
+    async function launchAnimation(style) {
+      const prompt = buildPrompt(style);
+      const rawTopic = document.getElementById("topic-input").value.trim();
+      const title = rawTopic ? `动画：${rawTopic.slice(0, 24)}` : (style ? `动画：${style.titleZh || style.titleEn}` : "动画频道制作");
+      if (state.canSendMessage) {
+        sendRpc("ui/message", { role: "user", content: [{ type: "text", text: prompt }] });
+        showToast(style ? `已发送 ${style.id} 到当前对话！` : "已发送到当前对话！");
+        return;
+      }
+      showToast("正在创建新对话并启动动画制作...");
+      const res = await sendRpc("tools/call", {
+        name: "start_animation_task",
+        arguments: { prompt, title }
+      });
+      if (res?.structuredContent?.ok) {
+        showToast("✅ 已创建新对话并开始生成动画！请在对话列表查看。");
+      } else {
+        const copied = await copyText(prompt, "已复制动画指令！请在右侧对话中粘贴发送");
+        if (!copied) {
+          openCopyModal(prompt, "无法从全局面板直接建对话，请按 Ctrl+C 复制到对话窗口");
+        }
+      }
+    }
+
+    function buildPrompt(style) {
+      const raw = document.getElementById("topic-input").value.trim();
+      const aspectText = state.aspect === "16:9" ? "16:9 横屏 (1920x1080)" : "9:16 竖屏 (1080x1920)";
+      const langText = state.lang === "zh" ? "中文 (zh)" : "English (en)";
+      const modeLabel = state.mode === "url" ? "网页链接" : state.mode === "script" ? "文案脚本" : "主题创意";
+      const content = raw || (style ? (style.demoTitleEn || "一个高留存率科普主题") : "一个高留存率科普主题");
+
+      const styleLine = style
+        ? `指定频道风格：「${style.id}」（${style.titleZh || style.titleEn} / ${style.titleEn}）。`
+        : `请根据内容自动从 explainer-video 132 套风格中匹配最合适的频道视觉风格。`;
+
+      return [
+        `请使用 animation-channel 动画频道技能制作一部 1080p 确定性代码动画视频：`,
+        `- 输入类型：${modeLabel}`,
+        `- 画面比例：${aspectText}`,
+        `- 旁白与字幕语言：${langText}`,
+        `- ${styleLine}`,
+        `- 要求：0-3.5秒强钩子开场、每3.5-5秒切换视觉焦点、生成同步字幕与 -14 LUFS 音频母带，并执行双比例 readcheck 直到 passed: true。`,
+        `\n内容输入：\n${content}`
+      ].join("\n");
+    }
+
+    function drawMiniPreview(canvas, style, t) {
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      const pal = style.palette || ["#0F172A", "#F8FAFC", "#38BDF8", "#F43F5E"];
+      ctx.fillStyle = pal[0];
+      ctx.fillRect(0, 0, W, H);
+      const accent = pal[2] || "#38BDF8";
+      const accent2 = pal[3] || pal[1] || "#FACC15";
+      const ink = pal[1] || "#FFFFFF";
+      const st = String(style.station || "");
+
+      ctx.save();
+      if (st === "04-documentary") {
+        ctx.fillStyle = ink;
+        ctx.globalAlpha = 0.08;
+        for (let y = 16; y < H; y += 16) ctx.fillRect(16, y, W - 32, 1);
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = accent;
+        const hw = (W * 0.58) * (0.35 + 0.65 * Math.abs(Math.sin(t * 1.3)));
+        ctx.fillRect(22, 24, hw, 16);
+        for (let i = 0; i < 4; i++) {
+          const bh = 18 + 38 * Math.abs(Math.sin(t * 1.5 + i * 0.7));
+          ctx.fillStyle = i === 2 ? accent2 : accent;
+          ctx.fillRect(28 + i * 48, H - 14 - bh, 28, bh);
+        }
+      } else if (st === "06-science-3d") {
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = 0.75;
+        for (let r = 14; r <= 44; r += 15) {
+          ctx.beginPath();
+          ctx.arc(W * 0.5, H * 0.5, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        const ang = t * 1.6;
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(W * 0.5 + Math.cos(ang) * 29, H * 0.5 + Math.sin(ang) * 29, 5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (st === "05-finance-maps") {
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let x = 18; x < W - 18; x += 8) {
+          const u = (x - 18) / (W - 36);
+          const y = H - 20 - (u * 56 + Math.sin(u * 8 + t * 2.2) * 10);
+          if (x === 18) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (st === "03-ai-tech") {
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.arc(W * 0.5, H * 0.55, 40, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = accent2;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(42, H - 26);
+        ctx.quadraticCurveTo(W * 0.5, 10, W - 42, H - 32);
+        ctx.stroke();
+      } else {
+        for (let i = 0; i < 3; i++) {
+          ctx.strokeStyle = i === 1 ? accent : accent2;
+          ctx.globalAlpha = 0.78;
+          ctx.strokeRect(22 + i * 74, 22 + Math.sin(t * 2 + i) * 6, 62, H - 44);
+        }
+      }
+      ctx.restore();
+    }
+
+    async function persistPrefs() {
+      document.getElementById("fav-stat").textContent = String(state.favorites.length);
+      try {
+        await sendRpc("tools/call", {
+          name: "save_studio_state",
+          arguments: { favorites: state.favorites, aspect: state.aspect, lang: state.lang }
+        });
+      } catch {}
+    }
+
+    function toggleFav(id) {
+      const idx = state.favorites.indexOf(id);
+      if (idx >= 0) state.favorites.splice(idx, 1);
+      else state.favorites.push(id);
+      persistPrefs();
+      renderStyles();
+    }
+
+    async function openDrawer(style) {
+      state.activeStyle = style;
+      document.getElementById("drawer-title").textContent = `${style.titleZh || style.titleEn} · ${style.titleEn}`;
+      document.getElementById("drawer-slug").textContent = style.id;
+      document.getElementById("drawer-demo").textContent = "";
+      document.getElementById("drawer-spec").textContent = "正在从本地引擎加载 STYLE.md...";
+
+      const prevBox = document.getElementById("drawer-preview-box");
+      const prevImg = document.getElementById("drawer-preview-img");
+      prevBox.style.display = "block";
+      prevImg.src = `${CDN_BASE}/cards/${style.id}.webp`;
+      prevImg.onerror = () => { prevBox.style.display = "none"; };
+
+      const tagsRow = document.getElementById("drawer-meta-tags");
+      tagsRow.innerHTML = "";
+      const tags = [];
+      if (style.benchmarkChannel?.handle) tags.push(`对标 ${style.benchmarkChannel.handle}`);
+      if (style.duration) tags.push(`默认 ${style.duration}s`);
+      if (Array.isArray(style.supports)) tags.push(`画幅 ${style.supports.join(" / ")}`);
+      for (const t of (style.tech || []).slice(0, 3)) tags.push(t);
+      for (const label of tags) {
+        const sp = document.createElement("span");
+        sp.className = "tech-chip";
+        sp.textContent = label;
+        tagsRow.appendChild(sp);
+      }
+
+      const palRow = document.getElementById("drawer-palette");
+      palRow.innerHTML = "";
+      for (const hex of (style.palette || [])) {
+        const chip = document.createElement("button");
+        chip.className = "pill";
+        chip.type = "button";
+        chip.style.display = "inline-flex";
+        chip.style.alignItems = "center";
+        chip.style.gap = "5px";
+        chip.innerHTML = `<span class="dot" style="background:${hex}"></span><span>${hex}</span>`;
+        chip.onclick = () => copyText(hex, `已复制色值 ${hex}`);
+        palRow.appendChild(chip);
+      }
+
+      const sendBtn = document.getElementById("drawer-send-btn");
+      sendBtn.classList.remove("hidden");
+      sendBtn.onclick = () => launchAnimation(style);
+      document.getElementById("drawer-use-btn").onclick = () => copyText(buildPrompt(style), `已复制 ${style.id} 创作指令！`);
+      document.getElementById("drawer-demo-btn").onclick = () => {
+        const cmd = `node "${state.repoRoot}\\core\\render\\server.mjs"`;
+        copyText(cmd, `已复制本地服务命令！启动后访问 /styles/${style.id}/demo/index.html`);
+      };
+
+      document.getElementById("style-drawer").classList.add("open");
+
+      const res = await sendRpc("tools/call", { name: "get_style_spec", arguments: { styleId: style.id } });
+      if (res && res.structuredContent) {
+        document.getElementById("drawer-demo").textContent = "本地纯代码 Demo: " + (res.structuredContent.demoPath || "");
+        document.getElementById("drawer-spec").textContent = res.structuredContent.styleMd || "无说明内容";
+      }
+    }
+
+    function createStyleCard(style) {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const swWrap = document.createElement("div");
+      swWrap.className = "swatch-wrap";
+      swWrap.title = "点击查看大图动效与 STYLE.md 规范";
+      swWrap.onclick = () => openDrawer(style);
+
+      const cvs = document.createElement("canvas");
+      cvs.className = "swatch";
+      cvs.width = 280;
+      cvs.height = 146;
+      cvs._styleObj = style;
+
+      const img = document.createElement("img");
+      img.className = "swatch-img";
+      img.loading = "lazy";
+      img.alt = style.titleZh || style.titleEn;
+      img.src = `${CDN_BASE}/cards/${style.id}.webp`;
+      img.onload = () => { cvs._hasImg = true; };
+      img.onerror = () => { img.style.display = "none"; cvs._hasImg = false; };
+
+      const favBtn = document.createElement("button");
+      const isFav = state.favorites.includes(style.id);
+      favBtn.className = "fav-btn" + (isFav ? " active" : "");
+      favBtn.type = "button";
+      favBtn.title = isFav ? "取消收藏" : "收藏此风格";
+      favBtn.textContent = isFav ? "★" : "☆";
+      favBtn.onclick = (e) => { e.stopPropagation(); toggleFav(style.id); };
+
+      const stTag = document.createElement("span");
+      stTag.className = "station-tag";
+      const meta = SERIES_META[style.station];
+      stTag.textContent = meta ? `${meta.num} · ${meta.title}` : (STATION_ZH[style.station] || style.station);
+
+      swWrap.append(cvs, img, favBtn, stTag);
+
+      const body = document.createElement("div");
+      body.className = "card-body";
+      const chName = style.benchmarkChannel?.name
+        ? `对标: ${style.benchmarkChannel.name}${style.benchmarkChannel.handle ? ` (${style.benchmarkChannel.handle})` : ""}`
+        : "";
+      body.innerHTML = `
+        <div class="card-title">
+          <span>${style.titleZh || style.titleEn}</span>
+          <span class="slug">${style.id}</span>
+        </div>
+        ${chName ? `<div class="card-subtitle">${chName}</div>` : ""}
+        <div class="tagline">${style.taglineZh || style.taglineEn || ""}</div>
+        <div class="palette-row">
+          ${(style.palette || []).map((c) => `<span class="dot" title="点击复制 ${c}" data-hex="${c}" style="background:${c}"></span>`).join("")}
+        </div>
+      `;
+      body.querySelectorAll(".dot").forEach((d) => {
+        d.onclick = () => copyText(d.dataset.hex, `已复制色值 ${d.dataset.hex}`);
+      });
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const detailBtn = document.createElement("button");
+      detailBtn.className = "btn";
+      detailBtn.type = "button";
+      detailBtn.textContent = "预览/详情";
+      detailBtn.onclick = () => openDrawer(style);
+      actions.appendChild(detailBtn);
+
+      const sendBtn = document.createElement("button");
+      sendBtn.className = "btn btn-primary btn-flex";
+      sendBtn.type = "button";
+      sendBtn.textContent = "🚀 生成";
+      sendBtn.onclick = () => launchAnimation(style);
+      actions.appendChild(sendBtn);
+
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "btn";
+      copyBtn.type = "button";
+      copyBtn.textContent = "复制";
+      copyBtn.onclick = () => copyText(buildPrompt(style), `已复制 ${style.id} 动画指令！`);
+      actions.appendChild(copyBtn);
+
+      body.appendChild(actions);
+      card.append(swWrap, body);
+      return card;
+    }
+
+    function renderStyles() {
+      document.getElementById("nav-style-count").textContent = String(state.allStyles.length);
+      document.getElementById("fav-stat").textContent = String(state.favorites.length);
+
+      const bar = document.getElementById("station-bar");
+      bar.innerHTML = "";
+
+      const addPill = (label, active, onClick) => {
+        const b = document.createElement("button");
+        b.className = "pill" + (active ? " active" : "");
+        b.type = "button";
+        b.textContent = label;
+        b.onclick = onClick;
+        bar.appendChild(b);
+      };
+
+      addPill(`全部 (${state.allStyles.length})`, state.station === "all" && !state.onlyFav, () => {
+        state.station = "all"; state.onlyFav = false; renderStyles();
+      });
+      addPill(`★ 已收藏 (${state.favorites.length})`, state.onlyFav, () => {
+        state.onlyFav = !state.onlyFav; renderStyles();
+      });
+
+      for (const st of state.stations) {
+        const meta = SERIES_META[st.id];
+        const label = meta ? `${meta.num} · ${meta.title} (${st.count || ""})` : (STATION_ZH[st.id] || st.titleZh || st.titleEn);
+        addPill(label, !state.onlyFav && state.station === st.id, () => {
+          state.station = st.id;
+          state.onlyFav = false;
+          state.openStations.add(st.id);
+          renderStyles();
+        });
+      }
+
+      const q = state.query.toLowerCase().trim();
+      const filtered = state.allStyles.filter((s) => {
+        if (state.onlyFav && !state.favorites.includes(s.id)) return false;
+        if (!state.onlyFav && state.station !== "all" && s.station !== state.station) return false;
+        if (!q) return true;
+        return [s.id, s.benchmarkChannel?.name, s.benchmarkChannel?.handle, s.titleEn, s.titleZh,
+          s.taglineEn, s.taglineZh, s.stationTitleEn, s.stationTitleZh, ...(s.bestForEn || []), ...(s.tech || [])]
+          .filter(Boolean).join(" ").toLowerCase().includes(q);
+      });
+
+      const isCatalog = state.viewMode === "catalog";
+      document.getElementById("view-catalog").classList.toggle("active", isCatalog);
+      document.getElementById("view-grid").classList.toggle("active", !isCatalog);
+      document.getElementById("catalog-expand-controls").classList.toggle("hidden", !isCatalog);
+
+      const catalogEl = document.getElementById("series-catalog");
+      const grid = document.getElementById("styles-grid");
+      catalogEl.classList.toggle("hidden", !isCatalog);
+      grid.classList.toggle("hidden", isCatalog);
+
+      document.getElementById("catalog-count-label").textContent =
+        `当前显示 ${filtered.length} / ${state.allStyles.length} 款纯代码风格 · 8 大系列`;
+
+      if (!filtered.length) {
+        const emptyHtml = `<div class="panel" style="grid-column:1/-1; text-align:center; color:var(--text-secondary);">没有找到匹配的风格模板，试试更换关键词或清除筛选。</div>`;
+        catalogEl.innerHTML = emptyHtml;
+        grid.innerHTML = emptyHtml;
+        return;
+      }
+
+      if (!isCatalog) {
+        grid.innerHTML = "";
+        for (const style of filtered) {
+          grid.appendChild(createStyleCard(style));
+        }
+        return;
+      }
+
+      catalogEl.innerHTML = "";
+      const grouped = new Map();
+      for (const s of filtered) {
+        if (!grouped.has(s.station)) grouped.set(s.station, []);
+        grouped.get(s.station).push(s);
+      }
+
+      const stationOrder = Array.from(grouped.keys()).sort();
+      const autoExpand = Boolean(q || state.onlyFav || state.station !== "all");
+
+      for (const stId of stationOrder) {
+        const list = grouped.get(stId);
+        const meta = SERIES_META[stId] || { num: stId.slice(0, 2), title: STATION_ZH[stId] || stId, sub: "" };
+        const det = document.createElement("details");
+        det.className = "series-section";
+        det.dataset.station = stId;
+        if (autoExpand || state.openStations.has(stId)) det.open = true;
+        det.ontoggle = () => {
+          if (det.open) state.openStations.add(stId);
+          else state.openStations.delete(stId);
+        };
+
+        const sum = document.createElement("summary");
+        sum.className = "series-summary";
+        sum.innerHTML = `
+          <div class="series-head-left">
+            <span class="series-num">${meta.num}</span>
+            <span class="series-title">${meta.title}</span>
+            <span class="series-count">${list.length} 款</span>
+          </div>
+          <span class="series-sub">${meta.sub}</span>
+        `;
+
+        const body = document.createElement("div");
+        body.className = "series-body";
+
+        const banner = document.createElement("img");
+        banner.className = "series-banner";
+        banner.loading = "lazy";
+        banner.alt = `${meta.num} · ${meta.title}`;
+        banner.src = `${CDN_BASE}/readme/stations/${stId}-zh-dark.webp`;
+        banner.onerror = () => { banner.style.display = "none"; };
+        body.appendChild(banner);
+
+        const subGrid = document.createElement("div");
+        subGrid.className = "grid";
+        for (const style of list) {
+          subGrid.appendChild(createStyleCard(style));
+        }
+        body.appendChild(subGrid);
+
+        det.append(sum, body);
+        catalogEl.appendChild(det);
+      }
+    }
+
+    async function loadProjects() {
+      const box = document.getElementById("projects-container");
+      box.innerHTML = `<div class="panel" style="color:var(--text-secondary);">正在扫描本地动画项目...</div>`;
+      const res = await sendRpc("tools/call", { name: "list_animation_projects", arguments: {} });
+      const projects = res?.structuredContent?.projects || [];
+      state.projects = projects;
+      document.getElementById("nav-proj-count").textContent = String(projects.length);
+
+      if (!projects.length) {
+        box.innerHTML = `<div class="panel">暂未检测到动画项目。在对话中使用 <b>animation-channel</b> 生成项目后，它们会自动出现在 <code>e:\\VibeCoding\\explainer-video\\&lt;项目名&gt;\\</code> 中。</div>`;
+        return;
+      }
+
+      box.innerHTML = "";
+      for (const p of projects) {
+        const card = document.createElement("div");
+        card.className = "project-card";
+        const qaId = "qa-" + p.name.replace(/[^a-zA-Z0-9_-]/g, "_");
+        card.innerHTML = `
+          <div class="project-head">
+            <div>
+              <div class="project-name">🎬 ${p.name}</div>
+              <div class="project-path">${p.dir}</div>
+            </div>
+            <div class="slug">${new Date(p.updatedAt).toLocaleString()}</div>
+          </div>
+          <div class="badge-row">
+            <span class="status-badge ${p.indexHtml ? "ok" : ""}">index.html ${p.indexHtml ? "✓" : "✗"}</span>
+            <span class="status-badge ${p.hasMp4 ? "ok" : ""}">MP4 ${p.hasMp4 ? "✓" : "未渲染"}</span>
+            <span class="status-badge ${p.hasCaptions ? "ok" : ""}">字幕 SRT ${p.hasCaptions ? "✓" : "无"}</span>
+            <span class="status-badge ${p.hasPoster ? "ok" : ""}">封面 WebP ${p.hasPoster ? "✓" : "无"}</span>
+          </div>
+          <div class="actions" style="justify-content:flex-start; flex-wrap:wrap;">
+            ${p.indexHtml ? `<button class="btn btn-primary btn-qa" type="button">🔍 运行 Readcheck 质检</button>` : ""}
+            ${p.indexHtml ? `<button class="btn btn-fill-cli" type="button">🛠️ 填入命令生成器</button>` : ""}
+            ${p.indexHtml ? `<button class="btn btn-copy-render" type="button">📋 复制渲染命令</button>` : ""}
+          </div>
+          <div class="qa-box hidden" id="${qaId}"></div>
+        `;
+
+        if (p.indexHtml) {
+          card.querySelector(".btn-qa").onclick = async () => {
+            const qaEl = document.getElementById(qaId);
+            qaEl.classList.remove("hidden");
+            qaEl.textContent = "正在运行双比例 readcheck.mjs (--aspect both)，请稍候...";
+            const qaRes = await sendRpc("tools/call", {
+              name: "run_project_readcheck",
+              arguments: { target: p.indexHtml, aspect: "both" }
+            });
+            const sc = qaRes?.structuredContent;
+            if (sc?.parsed) {
+              qaEl.textContent = JSON.stringify(sc.parsed, null, 2);
+            } else {
+              qaEl.textContent = (sc?.stdout || "") + "\n" + (sc?.stderr || "执行完成");
+            }
+          };
+          card.querySelector(".btn-fill-cli").onclick = () => {
+            document.getElementById("cli-target").value = p.indexHtml;
+            updateCliCommands();
+            switchTab("cli");
+          };
+          card.querySelector(".btn-copy-render").onclick = () => {
+            const cmd = `node "${state.repoRoot}\\core\\build-film.mjs" "${p.indexHtml}" --aspect ${state.aspect} --fps 30 --out "${p.dir}\\out\\explainer.mp4" --poster "${p.dir}\\out\\poster.webp"`;
+            copyText(cmd, "已复制 MP4 渲染命令！");
+          };
+        }
+        box.appendChild(card);
+      }
+    }
+
+    function updateCliCommands() {
+      const target = document.getElementById("cli-target").value.trim() || "index.html";
+      const outDir = document.getElementById("cli-outdir").value.trim() || "out";
+      const asp = document.getElementById("cli-aspect").value;
+      const fps = document.getElementById("cli-fps").value;
+      const root = state.repoRoot;
+
+      document.getElementById("cmd-readcheck").textContent =
+        `node "${root}\\core\\render\\readcheck.mjs" "${target}" --aspect both`;
+      document.getElementById("cmd-tts").textContent =
+        `python "${root}\\core\\audio\\tts_align.py" --script-file narration.txt --lang ${state.lang} --out-wav "${outDir}\\voice.wav" --out-json "${outDir}\\captions.json" --out-srt "${outDir}\\captions.srt"`;
+      document.getElementById("cmd-render").textContent =
+        `node "${root}\\core\\build-film.mjs" "${target}" --aspect ${asp} --fps ${fps} --out "${outDir}\\explainer.mp4" --poster "${outDir}\\poster.webp"`;
+      document.getElementById("cmd-serve").textContent =
+        `node "${root}\\core\\render\\server.mjs"`;
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      ["create", "projects", "cli", "rules"].forEach((t) => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      if (tab === "projects") loadProjects();
+      if (tab === "cli") updateCliCommands();
+    }
+
+    // Event bindings
+    document.querySelectorAll(".nav-btn").forEach((b) => {
+      b.onclick = () => switchTab(b.dataset.tab);
+    });
+    document.querySelectorAll("[data-mode]").forEach((b) => {
+      b.onclick = () => {
+        state.mode = b.dataset.mode;
+        document.querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.mode));
+        document.getElementById("topic-input").placeholder = MODE_PLACEHOLDERS[state.mode];
+      };
+    });
+    document.getElementById("asp-16").onclick = () => {
+      state.aspect = "16:9";
+      document.getElementById("asp-16").classList.add("active");
+      document.getElementById("asp-9").classList.remove("active");
+      persistPrefs();
+    };
+    document.getElementById("asp-9").onclick = () => {
+      state.aspect = "9:16";
+      document.getElementById("asp-9").classList.add("active");
+      document.getElementById("asp-16").classList.remove("active");
+      persistPrefs();
+    };
+    document.getElementById("lang-zh").onclick = () => {
+      state.lang = "zh";
+      document.getElementById("lang-zh").classList.add("active");
+      document.getElementById("lang-en").classList.remove("active");
+      persistPrefs();
+      updateCliCommands();
+    };
+    document.getElementById("lang-en").onclick = () => {
+      state.lang = "en";
+      document.getElementById("lang-en").classList.add("active");
+      document.getElementById("lang-zh").classList.remove("active");
+      persistPrefs();
+      updateCliCommands();
+    };
+    document.getElementById("search-input").oninput = (e) => {
+      state.query = e.target.value;
+      renderStyles();
+    };
+    document.getElementById("view-catalog").onclick = () => {
+      state.viewMode = "catalog";
+      renderStyles();
+    };
+    document.getElementById("view-grid").onclick = () => {
+      state.viewMode = "grid";
+      renderStyles();
+    };
+    document.getElementById("btn-expand-all").onclick = () => {
+      for (const st of state.stations) state.openStations.add(st.id);
+      document.querySelectorAll("#series-catalog details.series-section").forEach((d) => { d.open = true; });
+    };
+    document.getElementById("btn-collapse-all").onclick = () => {
+      state.openStations.clear();
+      document.querySelectorAll("#series-catalog details.series-section").forEach((d) => { d.open = false; });
+    };
+    document.getElementById("btn-auto-copy").onclick = () => copyText(buildPrompt(null), "已复制通用动画指令！");
+    document.getElementById("btn-auto-send").onclick = () => launchAnimation(null);
+    document.getElementById("copy-modal-close").onclick = () => document.getElementById("copy-modal").classList.remove("open");
+    document.getElementById("copy-modal").onclick = (e) => {
+      if (e.target.id === "copy-modal") e.target.classList.remove("open");
+    };
+    document.getElementById("copy-modal-retry").onclick = () => {
+      const ta = document.getElementById("copy-modal-text");
+      ta.focus();
+      ta.select();
+      if (execCommandCopy(ta.value)) {
+        document.getElementById("copy-modal").classList.remove("open");
+        showToast("已复制到剪贴板！");
+      } else {
+        showToast("请直接按 Ctrl+C 复制");
+      }
+    };
+    document.getElementById("btn-refresh-projects").onclick = loadProjects;
+    document.getElementById("drawer-close").onclick = () => document.getElementById("style-drawer").classList.remove("open");
+    document.getElementById("style-drawer").onclick = (e) => {
+      if (e.target.id === "style-drawer") e.target.classList.remove("open");
+    };
+    ["cli-target", "cli-outdir", "cli-aspect", "cli-fps"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateCliCommands);
+      document.getElementById(id).addEventListener("change", updateCliCommands);
+    });
+    document.querySelectorAll(".copy-cmd").forEach((btn) => {
+      btn.onclick = () => copyText(document.getElementById(btn.dataset.cmd).textContent, "命令已复制！");
+    });
+
+    function animateSwatches(ms) {
+      if (state.tab === "create") {
+        const t = ms / 1000;
+        document.querySelectorAll("canvas.swatch").forEach((c) => {
+          if (c._styleObj && !c._hasImg) drawMiniPreview(c, c._styleObj, t);
+        });
+      }
+      requestAnimationFrame(animateSwatches);
+    }
+    requestAnimationFrame(animateSwatches);
+
+    window.addEventListener("message", (event) => {
+      const msg = event.data;
+      if (!msg || msg.jsonrpc !== "2.0") return;
+      if (msg.id !== undefined && state.pending.has(msg.id)) {
+        const resolve = state.pending.get(msg.id);
+        state.pending.delete(msg.id);
+        resolve(msg.result);
+        return;
+      }
+      if (msg.method === "ui/notifications/tool-result") {
+        const sc = msg.params && msg.params.structuredContent;
+        if (sc && sc.allStyles) {
+          state.allStyles = sc.allStyles;
+          state.stations = sc.stations || [];
+          if (sc.repoRoot) state.repoRoot = sc.repoRoot;
+          if (sc.selectedAspect) state.aspect = sc.selectedAspect;
+          if (sc.initialStation) state.station = sc.initialStation;
+          if (sc.initialQuery) {
+            state.query = sc.initialQuery;
+            document.getElementById("search-input").value = sc.initialQuery;
+          }
+          renderStyles();
+        }
+      } else if (msg.method === "ui/notifications/host-context-changed") {
+        applyHostContext(msg.params);
+      }
+    });
+
+    (async () => {
+      const initRes = await sendRpc("ui/initialize", {
+        appInfo: { name: "动画频道 Studio", version: "2.0.0" },
+        appCapabilities: {},
+        protocolVersion: "2025-06-18",
+      });
+      if (initRes) {
+        if (initRes.hostCapabilities && initRes.hostCapabilities.message) {
+          state.canSendMessage = true;
+          document.getElementById("btn-auto-send").classList.remove("hidden");
+        }
+        applyHostContext(initRes.hostContext);
+        sendNotification("ui/notifications/initialized", {});
+
+        const [studioRes, savedRes, projRes] = await Promise.all([
+          !state.allStyles.length
+            ? sendRpc("tools/call", { name: "open_explainer_studio", arguments: {} })
+            : Promise.resolve(null),
+          sendRpc("tools/call", { name: "get_studio_state", arguments: {} }),
+          sendRpc("tools/call", { name: "list_animation_projects", arguments: {} }),
+        ]);
+
+        if (savedRes?.structuredContent) {
+          const st = savedRes.structuredContent;
+          if (Array.isArray(st.favorites)) state.favorites = st.favorites;
+          if (st.aspect === "9:16") document.getElementById("asp-9").click();
+          if (st.lang === "en") document.getElementById("lang-en").click();
+        }
+        if (projRes?.structuredContent?.projects) {
+          document.getElementById("nav-proj-count").textContent = String(projRes.structuredContent.projects.length);
+        }
+        if (studioRes?.structuredContent?.allStyles) {
+          state.allStyles = studioRes.structuredContent.allStyles;
+          state.stations = studioRes.structuredContent.stations || [];
+          if (studioRes.structuredContent.repoRoot) state.repoRoot = studioRes.structuredContent.repoRoot;
+        }
+        renderStyles();
+        updateCliCommands();
+      }
+    })();
+  </script>
+</body>
+</html>

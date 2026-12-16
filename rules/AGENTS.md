@@ -1,0 +1,6 @@
+# Animation Channel Plugin Rules
+
+- Use `E:\VibeCoding\Antigravity\explainer-video` as the primary `EXPLAINER_ROOT` for the `explainer-video` engine (falling back to `$HOME/.cache/doorlessai/explainer-video` only if unavailable).
+- Follow deterministic rendering rules in all generated scenes: never call `Math.random()` or `Date.now()`; use `createRng(seed)` and `noise2D(x, y, seed)` from `core/runtime/motion.js`.
+- Always register on-screen text via `st.drawText(...)`, `st.drawParagraph(...)`, and `st.drawChip(...)`, and run `node <EXPLAINER_ROOT>/core/render/readcheck.mjs <project> --aspect both` until `"passed": true` before rendering final MP4s.
+- Keep all new animation project files in `E:\VibeCoding\Antigravity\explainer-video\<项目名>\`, without modifying engine source directories (`core/`, `styles/`, `skills/`, `docs/`).

@@ -1,0 +1,12 @@
+{
+  "name": "animation-channel",
+  "displayName": "动画频道 (Animation Channel)",
+  "description": "Turn topics, pasted content, or web links into deterministic 1080p animated explainer videos and Shorts using the explainer-video 3D/Canvas engine.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "根据这个主题生成一个 16:9 科普动画视频：",
+    "把这篇文章链接转成 9:16 竖屏解说动画：",
+    "把下面这段文案制作成 Kurzgesagt/Vox 风格的动画短片："
+  ]
+}

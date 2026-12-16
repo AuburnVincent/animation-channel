@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "studio": {
+      "command": "node",
+      "args": ["E:/VibeCoding/Antigravity/explainer-video/core/mcp/server.mjs"],
+      "env": {
+        "EXPLAINER_STUDIO_HTML": "C:/Users/huang/.gemini/config/plugins/animation-channel/studio/studio-app.html"
+      }
+    }
+  }
+}
