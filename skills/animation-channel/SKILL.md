@@ -11,15 +11,25 @@ Turn any **topic**, **pasted content/script**, or **URL/link** into a broadcast-
 
 ## Workflow
 
-### 1. Ingest & Structure Input
-Accept any of three input modes:
-- **URL / Link**: Fetch and extract the core thesis, key facts, numbers, and narrative arc (using web fetch / reading tools or `search_web` if needed).
-- **Topic / Idea**: Research or structure a crisp 4–6 act explanatory arc with a concrete hook, visual metaphors, and a memorable takeaway.
-- **Pasted Content / Script**: Preserve the user's core message while tightening it for spoken pacing and visual beats.
-
-Confirm or infer:
-- **Aspect Ratio**: `16:9` (1920×1080, default for YouTube/Bilibili explainers) or `9:16` (1080×1920, for Shorts/Reels/Douyin).
-- **Language**: Match the user's language (`zh` or `en`) for narration, on-screen typography, and captions.
+### 1. Ingest Input & Generate Top-Tier Viral Script First
+Before selecting a visual style or writing any animation code, **always** run the universal copywriting workflow in `references/viral-script-prompt.md` first:
+1. Accept any of three input modes (or a combination):
+   - **Topic / Idea**: Research verified facts, counterintuitive angles, and hidden mechanisms.
+   - **Pasted Content / Script**: Either use as raw source material to rewrite into the 5-beat viral skeleton, or as a reference transcript to deconstruct and rebuild around a new topic (zero sentence copying).
+   - **URL / Link**: Fetch and extract the core thesis, key facts, and narrative beats (as raw source material or as a reference viral video/article whose pacing skeleton is extracted).
+2. Confirm or infer:
+   - **Aspect Ratio**: `16:9` (1920×1080, default for YouTube/Bilibili explainers) or `9:16` (1080×1920, for Shorts/Reels/Douyin).
+   - **Language**: Match the user's language (`zh` or `en`) for narration, on-screen typography, and captions.
+3. **Apply the 5-Beat Viral Skeleton (60%+ Retention Structure)** from `references/viral-script-prompt.md`:
+   - ① **黄金钩子 / 悬念追问** (0–10s must hook with a counterintuitive, visceral question)
+   - ② **打破常识 / 现状铺垫与反转** (state common belief, then shatter it in one line)
+   - ③ **拉出内幕 / 矛盾激化与转折** (reveal a little-known detail or anomaly)
+   - ④ **真相揭秘 / 底层逻辑与终极答案** (deliver the business/human-nature truth)
+   - ⑤ **引发互动 / 认知总结与评论区问题** (elevate the takeaway + leave a debate prompt)
+4. **Deliverables from Step 1**:
+   - Save the full annotated script (with 5-beat timing breakdown, visual metaphor cues, and **Fact-Check Checklist**) to `<project>/scripts/<topic>.txt`.
+   - Save the clean spoken-only script (short, colloquial, first-person sentences, 3.5–5s per beat, no AI-ese) to `<project>/narration.txt`.
+   - Cite authoritative sources for all objective facts/data; mark unverified lore as "据民间流传".
 
 ### 2. Select Channel Style from `explainer-video`
 1. Resolve `$EXPLAINER_ROOT` (`E:\VibeCoding\Antigravity\explainer-video`, or `$HOME/.cache/doorlessai/explainer-video` as fallback).
