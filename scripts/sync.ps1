@@ -56,11 +56,12 @@ if ($status) {
   Write-Host ">> 插件目录无未提交变更。" -ForegroundColor Gray
 }
 
-$remoteUrl = git -C $PluginRoot remote get-url origin 2>$null
-if (-not $remoteUrl) {
+$remotes = git -C $PluginRoot remote
+if (-not ($remotes -contains "origin")) {
   Write-Host ">> 尚未配置远程仓库 origin。请先执行: git -C `"$PluginRoot`" remote add origin <你的GitHub仓库URL>" -ForegroundColor Yellow
   exit 0
 }
+$remoteUrl = (git -C $PluginRoot remote get-url origin).Trim()
 
 $branch = (git -C $PluginRoot rev-parse --abbrev-ref HEAD).Trim()
 Write-Host ">> 正在推送到 GitHub ($remoteUrl [$branch])..." -ForegroundColor Cyan
