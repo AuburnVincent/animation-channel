@@ -55,7 +55,7 @@ Create the project `index.html` using `explainer-video` runtime modules (`/core/
 - **Physical World Over Dashboards**: Express abstract ideas as lit 3D/spatial physical scenes rather than flat boxes.
 - **Pure Function of `t`**: Never use `Math.random()` or `Date.now()`; use `createRng(seed)` and `noise2D(x, y, seed)`.
 - **Dual-Aspect Native**: Build with `st.isPortrait` and `st.safe` so both `16:9` and `9:16` render cleanly.
-- **Registered Typography & SFX**: Draw text with `st.drawText`, `st.drawParagraph`, `st.drawChip` for `readcheck`, and populate `events: [{ t, sfx, gain }]` with procedural Foley cues.
+- **Registered Typography & SFX**: Draw text with `st.drawText`, `st.drawParagraph`, `st.drawChip` for `readcheck`, and populate `events: [{ t, sfx, gain }]` with procedural Foley cues. **Never** render numbered chapter/section pill badges (e.g. `01 · ...`, `04 · ...`) above headlines.
 
 ### 5. Dual-Aspect QA & 1080p MP4 Render
 1. Run mandatory dual-aspect QA before rendering:
