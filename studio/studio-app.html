@@ -725,7 +725,8 @@
           </div>
           <div class="controls-inline">
             <div class="seg-group" title="画幅比例">
-              <button id="asp-16" class="active" type="button">16:9 横屏</button>
+              <button id="asp-both" class="active" type="button">双比例 16:9+9:16</button>
+              <button id="asp-16" type="button">16:9 横屏</button>
               <button id="asp-9" type="button">9:16 竖屏</button>
             </div>
             <div class="seg-group" title="旁白与字幕语言">
@@ -816,6 +817,7 @@
               <label class="slug">渲染比例 / FPS</label>
               <div style="display:flex; gap:6px;">
                 <select id="cli-aspect">
+                  <option value="both" selected>双比例 (16:9 + 9:16)</option>
                   <option value="16:9">16:9 (1920x1080)</option>
                   <option value="9:16">9:16 (1080x1920)</option>
                 </select>
@@ -858,7 +860,8 @@
           <div><strong>1. 引擎与输出目录</strong><div class="tagline">主引擎路径固定为 <code>e:\VibeCoding\explainer-video</code>；所有新建动画项目统一存放在 <code>e:\VibeCoding\explainer-video\&lt;项目名&gt;\</code>，不修改 <code>core/</code>、<code>styles/</code>、<code>skills/</code>、<code>docs/</code> 等引擎源码目录。</div></div>
           <div><strong>2. 确定性渲染硬性规则</strong><div class="tagline">场景中严禁调用 <code>Math.random()</code> 或 <code>Date.now()</code>，必须使用 <code>createRng(seed)</code> 与 <code>noise2D(x, y, seed)</code>，确保任意帧跳转渲染结果完全一致。</div></div>
           <div><strong>3. 文本注册与双比例质检</strong><div class="tagline">所有屏幕文字必须通过 <code>st.drawText(...)</code>、<code>st.drawParagraph(...)</code>、<code>st.drawChip(...)</code> 注册，并运行 <code>readcheck.mjs --aspect both</code> 直至 <code>"passed": true</code>。</div></div>
-          <div><strong>4. 留存率节奏</strong><div class="tagline">0–3.5 秒必须以视觉反差或核心数字直接开场；每 3.5–5.0 秒切换一次视觉焦点或镜头构图；支持 Foley 音效事件队列。</div></div>
+          <div><strong>4. 留存率节奏与画面规范</strong><div class="tagline">0–3.5 秒必须以视觉反差或核心数字直接开场；每 3.5–5.0 秒切换一次视觉焦点或镜头构图；支持 Foley 音效事件队列；严禁渲染编号章节胶囊标签（如 <code>01 · ...</code>）。</div></div>
+          <div><strong>5. 默认双比例渲染与多平台发布包</strong><div class="tagline">每次默认同时渲染 <code>16:9</code> 与 <code>9:16</code> 双比例 MP4，并同步在 <code>out/publish-info.md</code> 生成抖音、微信视频号、YouTube（强制 100% 全英文）、B站四平台的爆款与高搜索流量标题、文案及标签。</div></div>
         </div>
       </section>
     </main>
@@ -940,7 +943,7 @@
       tab: "create",
       mode: "topic",
       viewMode: "catalog",
-      aspect: "16:9",
+      aspect: "both",
       lang: "zh",
       station: "all",
       query: "",
@@ -1062,7 +1065,9 @@
 
     function buildPrompt(style) {
       const raw = document.getElementById("topic-input").value.trim();
-      const aspectText = state.aspect === "16:9" ? "16:9 横屏 (1920x1080)" : "9:16 竖屏 (1080x1920)";
+      const aspectText = state.aspect === "both"
+        ? "双比例同时输出：16:9 横屏 (1920x1080) + 9:16 竖屏 (1080x1920)"
+        : state.aspect === "16:9" ? "16:9 横屏 (1920x1080)" : "9:16 竖屏 (1080x1920)";
       const langText = state.lang === "zh" ? "中文 (zh)" : "English (en)";
       const modeLabel = state.mode === "url" ? "网页链接" : state.mode === "script" ? "文案脚本" : "主题创意";
       const content = raw || (style ? (style.demoTitleEn || "一个高留存率科普主题") : "一个高留存率科普主题");
@@ -1077,7 +1082,8 @@
         `- 画面比例：${aspectText}`,
         `- 旁白与字幕语言：${langText}`,
         `- ${styleLine}`,
-        `- 要求：0-3.5秒强钩子开场、每3.5-5秒切换视觉焦点、生成同步字幕与 -14 LUFS 音频母带，并执行双比例 readcheck 直到 passed: true。`,
+        `- 要求：0-3.5秒强钩子开场、每3.5-5秒切换视觉焦点、生成同步字幕与 -14 LUFS 音频母带，严禁渲染编号章节胶囊标签，并执行双比例 readcheck 直到 passed: true。`,
+        `- 发布包：成片渲染后同步生成 out/publish-info.md，输出抖音、微信视频号、YouTube（强制 100% 全英文）、B站四平台的爆款与高搜索流量标题、文案、标签与置顶评论。`,
         `\n内容输入：\n${content}`
       ].join("\n");
     }
@@ -1510,12 +1516,24 @@
             switchTab("cli");
           };
           card.querySelector(".btn-copy-render").onclick = () => {
-            const cmd = `node "${state.repoRoot}\\core\\build-film.mjs" "${p.indexHtml}" --aspect ${state.aspect} --fps 30 --out "${p.dir}\\out\\explainer.mp4" --poster "${p.dir}\\out\\poster.webp"`;
+            const cmd = buildRenderCmd(p.indexHtml, `${p.dir}\\out`, state.aspect, 30);
             copyText(cmd, "已复制 MP4 渲染命令！");
           };
         }
         box.appendChild(card);
       }
+    }
+
+    function buildRenderCmd(target, outDir, asp, fps) {
+      const root = state.repoRoot;
+      if (asp === "both") {
+        return [
+          `node "${root}\\core\\build-film.mjs" "${target}" --aspect 16:9 --fps ${fps} --out "${outDir}\\explainer-16x9.mp4" --poster "${outDir}\\poster-16x9.webp"`,
+          `node "${root}\\core\\build-film.mjs" "${target}" --aspect 9:16 --fps ${fps} --out "${outDir}\\explainer-9x16.mp4" --poster "${outDir}\\poster-9x16.webp"`
+        ].join("\n");
+      }
+      const suffix = asp === "9:16" ? "9x16" : "16x9";
+      return `node "${root}\\core\\build-film.mjs" "${target}" --aspect ${asp} --fps ${fps} --out "${outDir}\\explainer-${suffix}.mp4" --poster "${outDir}\\poster-${suffix}.webp"`;
     }
 
     function updateCliCommands() {
@@ -1529,8 +1547,7 @@
         `node "${root}\\core\\render\\readcheck.mjs" "${target}" --aspect both`;
       document.getElementById("cmd-tts").textContent =
         `python "${root}\\core\\audio\\tts_align.py" --script-file narration.txt --lang ${state.lang} --out-wav "${outDir}\\voice.wav" --out-json "${outDir}\\captions.json" --out-srt "${outDir}\\captions.srt"`;
-      document.getElementById("cmd-render").textContent =
-        `node "${root}\\core\\build-film.mjs" "${target}" --aspect ${asp} --fps ${fps} --out "${outDir}\\explainer.mp4" --poster "${outDir}\\poster.webp"`;
+      document.getElementById("cmd-render").textContent = buildRenderCmd(target, outDir, asp, fps);
       document.getElementById("cmd-serve").textContent =
         `node "${root}\\core\\render\\server.mjs"`;
     }
@@ -1556,18 +1573,16 @@
         document.getElementById("topic-input").placeholder = MODE_PLACEHOLDERS[state.mode];
       };
     });
-    document.getElementById("asp-16").onclick = () => {
-      state.aspect = "16:9";
-      document.getElementById("asp-16").classList.add("active");
-      document.getElementById("asp-9").classList.remove("active");
-      persistPrefs();
-    };
-    document.getElementById("asp-9").onclick = () => {
-      state.aspect = "9:16";
-      document.getElementById("asp-9").classList.add("active");
-      document.getElementById("asp-16").classList.remove("active");
-      persistPrefs();
-    };
+    function setAspect(asp, shouldPersist = true) {
+      state.aspect = (asp === "16:9" || asp === "9:16") ? asp : "both";
+      document.getElementById("asp-both").classList.toggle("active", state.aspect === "both");
+      document.getElementById("asp-16").classList.toggle("active", state.aspect === "16:9");
+      document.getElementById("asp-9").classList.toggle("active", state.aspect === "9:16");
+      if (shouldPersist) persistPrefs();
+    }
+    document.getElementById("asp-both").onclick = () => setAspect("both");
+    document.getElementById("asp-16").onclick = () => setAspect("16:9");
+    document.getElementById("asp-9").onclick = () => setAspect("9:16");
     document.getElementById("lang-zh").onclick = () => {
       state.lang = "zh";
       document.getElementById("lang-zh").classList.add("active");
@@ -1696,7 +1711,7 @@
         if (savedRes?.structuredContent) {
           const st = savedRes.structuredContent;
           if (Array.isArray(st.favorites)) state.favorites = st.favorites;
-          if (st.aspect === "9:16") document.getElementById("asp-9").click();
+          setAspect(st.aspect || "both", false);
           if (st.lang === "en") document.getElementById("lang-en").click();
         }
         if (projRes?.structuredContent?.projects) {
