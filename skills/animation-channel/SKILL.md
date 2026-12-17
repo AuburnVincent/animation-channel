@@ -85,7 +85,7 @@ Create the project `index.html` using `explainer-video` runtime modules (`/core/
 ### 6. Generate Multi-Platform Publishing Pack (同步生成多平台发布信息)
 Immediately after rendering the final MP4 (or alongside delivery), **always** generate a ready-to-publish metadata pack following `references/platform-publish-guide.md` and save it to `<project>/out/publish-info.md`:
 1. **Four Platforms Covered**:
-   - **抖音 (Douyin)**: Viral hook titles/captions, 2-line cover text, 5 SEO/traffic hashtags (`#话题`), and pinned comment prompt.
+   - **抖音 (Douyin)**: Strictly separate **作品标题 (short title, ≤30 chars)** and **作品描述 (body description, 60–150 chars)**, plus 2-line cover text, 5 SEO/traffic hashtags (`#话题`), and pinned comment prompt.
    - **微信视频号 (WeChat Channels)**: Short titles (6–16 chars), share-worthy body copy tailored for朋友圈/群转发 & 搜一搜, hashtags, and pinned comment.
    - **YouTube (100% English ONLY)**: Strictly **all-English** titles (3 variants: Viral Hook / Search SEO / Shorts), keyword-rich description (above-the-fold hook + summary + hashtags), 15–20 comma-separated search tags, thumbnail text, and English pinned comment. Zero Chinese characters allowed in the YouTube section.
    - **B站 (Bilibili)**: High-CTR titles (3 variants), structured intro with SEO keywords & 三连 CTA, cover text, 6–10 Bilibili tags, and pinned comment.
